@@ -1,0 +1,27 @@
+---
+import Base from '../../layouts/Base.astro';
+import PostList from '../../components/PostList.astro';
+import { SITE, profile } from '../../data/site.ts';
+import { posts } from '../../lib/posts.ts';
+
+const jsonLd = {
+  '@context': 'https://schema.org', '@type': 'Blog',
+  name: `Writing & Notes — ${profile.name}`, url: `${SITE}/blog/`,
+  author: { '@id': `${SITE}/#person` },
+  blogPost: posts.map((p) => ({ '@type': 'BlogPosting', headline: p.title, url: `${SITE}/blog/${p.slug}/`, datePublished: p.published })),
+};
+---
+<Base
+  title={`Writing & Notes | ${profile.name}`}
+  description={`Essays and walkthroughs by ${profile.name}, AI/ML engineer, on LLMs, RAG, AI agents and production ML systems.`}
+  canonical={`${SITE}/blog/`}
+  jsonLd={[jsonLd]}
+>
+  <div class="wrap blog-index">
+    <header>
+      <h1>Writing and notes</h1>
+      <p>Essays and walkthroughs on LLMs, retrieval, AI agents and the engineering around them. Also published on <a href={profile.medium} target="_blank" rel="noopener">Medium</a>.</p>
+    </header>
+    <PostList posts={posts} excerpts heading="h2" />
+  </div>
+</Base>

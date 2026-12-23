@@ -1,0 +1,5 @@
+{
+  "text": "Sandesh is building a point-of-sale and ordering platform for cafés in Nepal. Staff take counter sales, even offline, and run orders, tables, stock and cash shifts from one place, while customers order ahead or scan a QR code and pay with eSewa. The backend is built with FastAPI, Postgres and Redis.",
+  "updated": "2026-12-23",
+  "project": "8c8fee1f1cd5"
+}

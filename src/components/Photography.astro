@@ -1,0 +1,46 @@
+---
+import { getImage } from 'astro:assets';
+import { Image } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+import { photos } from '../data/photos.ts';
+
+const files = import.meta.glob<{ default: ImageMetadata }>('../assets/photos/*.jpg', { eager: true });
+const shots = await Promise.all(photos.map(async (p) => {
+  const src = files[`../assets/photos/${p.id}.jpg`]!.default;
+  return { ...p, src, full: (await getImage({ src, width: src.width, format: 'webp', quality: 86 })).src };
+}));
+// uneven heights and positions, so the strip reads as a wall of prints
+const heights = [0.78, 0.58, 0.66, 0.78, 0.56, 0.62, 0.52, 0.76, 0.7, 0.76, 0.78];
+const place = ['', 'low', 'high', '', 'low', 'high', '', 'low', 'high', '', ''];
+---
+<section class="gallery" id="photography" data-light="gallery" aria-labelledby="photography-title">
+  <div class="stage">
+    <div class="track">
+      <div class="gallery-intro">
+        <h2 id="photography-title" data-reveal>Hobby: photography</h2>
+        <p>Away from the keyboard I take photos: mountains, old streets and whatever the light is doing that day.</p>
+      </div>
+      {shots.map((p, i) => (
+        <div class:list={['shot', place[i]]} style={`--h:${heights[i] ?? 0.7};--ar:${(p.src.width / p.src.height).toFixed(4)}`}>
+          <button type="button" data-full={p.full} data-caption={[p.title, p.meta].filter(Boolean).join(', ')} aria-label={`Open photo: ${p.title}`}>
+            <span class="frame">
+              <Image src={p.src} alt={p.alt} widths={[600, 1100, 1600]} sizes="(max-width: 860px) 84vw, 1100px"
+                data-effect={p.effect === 'none' ? undefined : p.effect} data-area={p.area?.join(',')} data-source={p.light?.join(',')} />
+            </span>
+            <span class="cap">{p.title}<span>{p.meta}</span></span>
+          </button>
+        </div>
+      ))}
+    </div>
+    <div class="gallery-bar" aria-hidden="true"></div>
+  </div>
+  <dialog class="lightbox" aria-label="Photo viewer">
+    <img src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" alt="" />
+    <div class="lightbox-bar">
+      <p></p>
+      <button type="button" data-prev>Previous</button>
+      <button type="button" data-next>Next</button>
+      <form method="dialog"><button>Close</button></form>
+    </div>
+  </dialog>
+</section>

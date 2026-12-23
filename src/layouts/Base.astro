@@ -1,0 +1,96 @@
+---
+import '@fontsource-variable/archivo/wdth.css';
+import '@fontsource-variable/jetbrains-mono/wght.css';
+import '../styles/global.css';
+import Chat from '../components/Chat.tsx';
+import { SITE, profile } from '../data/site.ts';
+
+interface Props {
+  title: string;
+  description: string;
+  canonical: string;
+  ogType?: string;
+  ogImage?: string;
+  jsonLd: object[];
+  home?: boolean;
+}
+const { title, description, canonical, ogType = 'website', ogImage = `${SITE}/assets/images/og-image.jpg`, jsonLd, home = false } = Astro.props;
+const links = [['About', '/#about'], ['Projects', '/#projects'], ['Experience', '/#experience'], ['Photography', '/#photography'], ['Writing', '/blog/'], ['Contact', '/#contact']] as const;
+const current = (href: string) => href === '/blog/' && Astro.url.pathname.startsWith('/blog') ? 'page' : undefined;
+---
+<!doctype html>
+<html lang="en" data-theme={home ? 'night' : 'day'}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta name="author" content={profile.name} />
+    <meta name="robots" content="index, follow, max-image-preview:large" />
+    <meta name="theme-color" content={home ? '#080b16' : '#eef1f6'} />
+    <link rel="canonical" href={canonical} />
+
+    <meta property="og:type" content={ogType} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:site_name" content={profile.name} />
+    <meta property="og:locale" content="en_US" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:image" content={ogImage} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImage} />
+    <script is:inline>
+      {
+        const m = localStorage.getItem('motion');
+        const still = m ? m === 'off' : matchMedia('(prefers-reduced-motion: reduce)').matches;
+        document.documentElement.classList.add('js', ...(still ? ['still'] : []));
+      }
+    </script>
+    <slot name="head" />
+
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/assets/images/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <link rel="alternate" type="application/rss+xml" title={`${profile.name} on Medium`} href="https://medium.com/feed/@sandeshjung" />
+    {jsonLd.map((d) => <script type="application/ld+json" is:inline set:html={JSON.stringify(d).replace(/</g, '\\u003c')} />)}
+  </head>
+  <body class:list={{ home }}>
+    <a class="skip" href="#main">Skip to content</a>
+    <header class="site-header">
+      <div class="wrap">
+        <a class="logo" href="/" aria-label={`${profile.name}, home`}>
+          <svg viewBox="0 0 32 32" width="28" height="28" aria-hidden="true">
+            <clipPath id="mark"><circle cx="16" cy="16" r="14.4" /></clipPath>
+            <circle cx="16" cy="16" r="14.4" fill="none" stroke="currentColor" stroke-width="1.6" />
+            <path clip-path="url(#mark)" fill="currentColor" d="M0 18.6C4.6 13.6 8.4 13.6 12.8 16.8 17.6 20.3 22 20.6 26.4 17.2 29 15.2 30.6 14 32 13.4V32H0Z" />
+          </svg>
+          <span>SJK</span>
+        </a>
+        <nav class="nav-wide" aria-label="Main">
+          {links.map(([label, href]) => <a href={href} aria-current={current(href)}>{label}</a>)}
+        </nav>
+        <button class="motion-toggle" type="button" aria-label="Pause all motion"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path class="i-pause" d="M4 3h3v10H4zM9 3h3v10H9z" /><path class="i-play" d="M4 2.5v11l9-5.5z" /></svg></button>
+        <a class="button" href={profile.resume} target="_blank" rel="noopener">Résumé</a>
+        <details class="nav-small">
+          <summary>Menu</summary>
+          <nav aria-label="Main">
+            {links.map(([label, href]) => <a href={href} aria-current={current(href)}>{label}</a>)}
+          </nav>
+        </details>
+      </div>
+    </header>
+    <main id="main"><slot /></main>
+    <footer class="site-footer">
+      <div class="wrap">
+        <span>© {new Date().getUTCFullYear()} {profile.name}</span>
+        <a href="#main">Back to top</a>
+      </div>
+    </footer>
+    <Chat client:idle />
+    <script>
+      import '../lib/page.ts';
+    </script>
+  </body>
+</html>

@@ -1,0 +1,209 @@
+---
+import { Image } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import SkySearch from '../components/SkySearch.tsx';
+import AgentTrace from '../components/AgentTrace.tsx';
+import Photography from '../components/Photography.astro';
+import PostList from '../components/PostList.astro';
+import night from '../assets/photos/scene-night.jpg';
+import ridge from '../assets/photos/scene-ridge.webp';
+import sunrise from '../assets/photos/scene-sunrise.jpg';
+import portrait from '../assets/portrait.jpg';
+import map from '../data/map.json';
+import { suggestions } from '../data/suggestions.ts';
+import { SITE, about, education, experience, faq, focus, profile, projects, skills } from '../data/site.ts';
+import { posts } from '../lib/posts.ts';
+import type { Result } from '../lib/search.ts';
+
+const [featured, ...rest] = projects;
+const sketch: Record<string, string> = {
+  'project-reproduce-gpt-2': 'gpt', 'project-nepali-tokenizer': 'bpe', 'project-grpo': 'grpo',
+  'project-obstacle-detection-for-the-visually-impaired': 'obstacle', 'project-machine-learning-foundation': 'descent',
+};
+const words = about.map((p) => p.split(' '));
+const wordCount = words.flat().length;
+let word = 0;
+let letter = 0;
+const person = {
+  '@context': 'https://schema.org', '@type': 'Person', '@id': `${SITE}/#person`,
+  name: profile.name, alternateName: 'Sandesh Kunwar', url: `${SITE}/`,
+  image: `${SITE}/assets/images/hero-image.jpg`, jobTitle: 'AI/ML Engineer',
+  description: 'AI/ML engineer based in Kathmandu, Nepal, working across LLMs, retrieval-augmented generation, AI agents and production software systems.',
+  email: `mailto:${profile.email}`, telephone: '+977-9849912870', nationality: 'Nepali', gender: 'Male',
+  address: { '@type': 'PostalAddress', addressLocality: 'Lalitpur', addressRegion: 'Bagmati Province', addressCountry: 'NP' },
+  worksFor: { '@type': 'Organization', name: 'CreatorKhoj' },
+  alumniOf: { '@type': 'CollegeOrUniversity', name: 'Himalaya College of Engineering, Institute of Engineering' },
+  knowsAbout: ['Artificial Intelligence', 'Machine Learning', 'Large Language Models', 'Retrieval-Augmented Generation', 'AI Agents', 'LangGraph', 'LangChain', 'Natural Language Processing', 'Deep Learning', 'Computer Vision', 'RLHF', 'PyTorch', 'FastAPI', 'React'],
+  sameAs: [profile.github, profile.linkedin, profile.medium],
+};
+const website = {
+  '@context': 'https://schema.org', '@type': 'WebSite', url: `${SITE}/`,
+  name: 'Sandesh Jung Kunwar — AI/ML Engineer in Nepal',
+  description: 'Portfolio of Sandesh Jung Kunwar, an AI/ML engineer based in Kathmandu, Nepal.',
+  inLanguage: 'en', author: { '@id': `${SITE}/#person` },
+};
+const faqPage = {
+  '@context': 'https://schema.org', '@type': 'FAQPage',
+  mainEntity: faq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })),
+};
+---
+<Base
+  home
+  title="Sandesh Jung Kunwar | AI/ML Engineer in Nepal"
+  description="Sandesh Jung Kunwar is an AI/ML engineer based in Kathmandu, Nepal, building LLMs, RAG pipelines and AI agents for production. Explore his experience, projects and writing."
+  canonical={`${SITE}/`}
+  ogType="profile"
+  jsonLd={[person, website, faqPage]}
+>
+  <Fragment slot="head">
+    <meta name="keywords" content="Sandesh Jung Kunwar, AI/ML Engineer, AI Engineer Nepal, Machine Learning Engineer Nepal, AI Engineer Kathmandu, LLM Engineer, RAG Engineer, AI Agents Engineer, Nepali AI Engineer" />
+    <meta name="geo.region" content="NP-3" />
+    <meta name="geo.placename" content="Kathmandu, Nepal" />
+    <meta name="geo.position" content="27.6710;85.3223" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Sandesh Jung Kunwar, AI/ML Engineer in Nepal" />
+    <meta property="profile:first_name" content="Sandesh" />
+    <meta property="profile:last_name" content="Kunwar" />
+  </Fragment>
+
+  <section class="hero" id="home" data-light="night" data-p="exit">
+    <div class="hero-sky"><Image src={night} alt="" widths={[900, 1500, 2200]} sizes="max(100vw, 107vh)" loading="eager" fetchpriority="high" data-effect="stars" data-area="0,0.6" /></div>
+    <h1 aria-label={profile.name}>
+      {['Sandesh', 'Jung Kunwar'].map((line) => (
+        <span class="line" aria-hidden="true">{[...line].map((c) => <span class="letter" style={`--i:${letter++}`}>{c === ' ' ? '\u00a0' : c}</span>)}</span>
+      ))}
+    </h1>
+    <div class="hero-ridge"><Image src={ridge} alt="" widths={[900, 1500, 2200]} sizes="max(100vw, 107vh)" loading="eager" /></div>
+    <div class="hero-foot wrap">
+      <p>{profile.tagline}</p>
+      <a href="#search">Search my work</a>
+    </div>
+  </section>
+
+  <section class="sky" id="search" data-light="night" aria-label="Search my work">
+    <SkySearch client:visible={{ rootMargin: '400px' }} width={map.width} height={map.height} stars={map.stars as [number, number, number, number][]} suggestions={suggestions} prerendered={map.prerendered as Record<string, Result[]>}>
+      <h2 slot="intro">Everything I’ve built and written, as one night sky</h2>
+    </SkySearch>
+  </section>
+
+  <section class="section wrap about" id="about" data-light="blue" aria-labelledby="about-title">
+    <div class="about-photo" data-p data-reveal>
+      <Image src={portrait} alt="Sandesh Jung Kunwar on a rocky trail in a blue down jacket, with snow-covered Himalayan peaks behind" widths={[400, 640, 900]} sizes="(max-width: 860px) 100vw, 36vw" />
+    </div>
+    <div>
+      <h2 id="about-title" data-reveal>About</h2>
+      <div class="about-words" data-p="read" style={`--total:${wordCount}`}>
+        {words.map((p) => <p>{p.map((w) => <><span style={`--i:${word++}`}>{w}</span>{' '}</>)}</p>)}
+      </div>
+      <dl class="facts" data-reveal>
+        <div><dt>Now</dt><dd>Co-founder, CreatorKhoj — creator × brand collaboration platform</dd></div>
+        <div><dt>Before</dt><dd>Lazarus Studio, Invisible Technologies, Bajra Technologies, Fusemachines</dd></div>
+        <div><dt>Based in</dt><dd>Kathmandu, Nepal. Remote-first</dd></div>
+      </dl>
+      <ul class="focus">
+        {focus.map((f, i) => <li data-reveal style={`--d:${i * 80}ms`}><h3>{f.title}</h3><p>{f.text}</p></li>)}
+      </ul>
+    </div>
+  </section>
+
+  <div class="kinetic" data-light="blue" data-p aria-hidden="true"><span>from notebook</span><span>to production</span></div>
+
+  <section class="section wrap" id="projects" data-light="dawn" aria-labelledby="projects-title">
+    <h2 id="projects-title" data-reveal>Selected projects</h2>
+    <article class="featured" data-reveal id={featured!.id}>
+      <div class="featured-copy">
+        <h3>{featured!.title}</h3>
+        <p>{featured!.description}</p>
+        <ul>{featured!.points.map((p) => <li>{p}</li>)}</ul>
+        <p class="stack">{featured!.stack.join(', ')}</p>
+        <a class="text-link" href={featured!.href} target="_blank" rel="noopener">View the code on GitHub</a>
+      </div>
+      <div class="featured-demo">
+        <p class="demo-title">Send an event through it <span>A scripted walkthrough of the routing rules</span></p>
+        <AgentTrace client:visible />
+      </div>
+    </article>
+    <ul class="projects">
+      {rest.map((p, i) => (
+        <li id={p.id} data-reveal style={`--d:${(i % 2) * 90}ms`}>
+          <a href={p.href} target="_blank" rel="noopener">
+            <canvas data-sketch={sketch[p.id]} aria-hidden="true"></canvas>
+            <h3>{p.title}</h3>
+            <p>{p.description}</p>
+            <span class="stack">{p.stack.join(', ')}</span>
+          </a>
+        </li>
+      ))}
+    </ul>
+  </section>
+
+  <section class="section wrap" id="experience" data-light="day" aria-labelledby="experience-title">
+    <h2 id="experience-title" data-reveal>Work experience</h2>
+    <div class="trail-grid" data-p="read">
+      <div class="trail" aria-hidden="true">
+        <svg viewBox="0 0 360 300" fill="none">
+          <path class="trail-base" pathLength="1" d="M4 40C40 28 52 96 84 88S118 44 146 62 176 148 206 138 238 104 262 128 292 226 316 218 344 236 356 268" />
+          <path class="trail-line" pathLength="1" d="M4 40C40 28 52 96 84 88S118 44 146 62 176 148 206 138 238 104 262 128 292 226 316 218 344 236 356 268" />
+          <circle class="trail-dot" r="7" />
+        </svg>
+        <div class="trail-labels">{experience.map((j, i) => <p class:list={['trail-label', { 'is-current': i === 0 }]}><strong>{j.company.replace(/ Pvt.*|, Trade Tower/, '')}</strong>{j.dates}</p>)}</div>
+      </div>
+      <ol class="jobs">
+        {experience.map((j) => (
+          <li id={j.id}>
+            <h3>{j.role}</h3>
+            <p class="job-meta"><strong>{j.company}</strong><br />{j.dates}<br />{j.meta}</p>
+            <ul>{j.points.map((p) => <li>{p}</li>)}</ul>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  <Photography />
+
+  <section class="section wrap" id="writing" data-light="day" aria-labelledby="writing-title">
+    <div class="section-head">
+      <h2 id="writing-title">Writing</h2>
+      <a class="text-link" href="/blog/">All {posts.length} articles</a>
+    </div>
+    <PostList posts={posts.slice(0, 5)} />
+  </section>
+
+  <section class="section wrap split" id="skills" data-light="day" aria-labelledby="skills-title">
+    <h2 id="skills-title">Technical skills</h2>
+    <dl class="skills">
+      {skills.map((s) => <div><dt>{s.title}</dt><dd>{s.items.map((x, i) => <span data-reveal style={`--d:${i * 35}ms`}>{x}</span>)}</dd></div>)}
+    </dl>
+  </section>
+
+  <section class="section wrap split" id="education" data-light="day" aria-labelledby="education-title">
+    <h2 id="education-title">Education</h2>
+    <ul class="education">
+      {education.map((e) => <li><div><h3>{e.degree}</h3><p>{e.school}</p></div><span>{e.dates}</span></li>)}
+    </ul>
+  </section>
+
+  <section class="section wrap split" id="faq" data-light="day" aria-labelledby="faq-title">
+    <h2 id="faq-title">Common questions</h2>
+    <div class="faq">
+      {faq.map((f, i) => <details open={i === 0}><summary>{f.q}</summary><p>{f.a}</p></details>)}
+    </div>
+  </section>
+
+  <section class="contact" id="contact" data-light="sunrise" data-p aria-labelledby="contact-title">
+    <div class="contact-photo"><Image src={sunrise} alt="" widths={[900, 1600, 2400]} sizes="max(100vw, 195vh)" data-effect="fog" data-area="0.34,1" /></div>
+    <div class="wrap">
+      <h2 id="contact-title" data-reveal>Let’s build something intelligent</h2>
+      <a class="contact-email" href={`mailto:${profile.email}`}>{profile.email}</a>
+      <ul>
+        <li><a href={profile.phoneHref}>{profile.phone}</a></li>
+        <li><a href={profile.github} target="_blank" rel="noopener">GitHub</a></li>
+        <li><a href={profile.linkedin} target="_blank" rel="noopener">LinkedIn</a></li>
+        <li><a href={profile.medium} target="_blank" rel="noopener">Medium</a></li>
+        <li>{profile.location}</li>
+      </ul>
+    </div>
+  </section>
+</Base>

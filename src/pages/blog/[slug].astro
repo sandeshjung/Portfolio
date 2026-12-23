@@ -1,0 +1,52 @@
+---
+import Base from '../../layouts/Base.astro';
+import map from '../../data/map.json';
+import { SITE, profile } from '../../data/site.ts';
+import { fmtDay, outline, posts, tagLabels } from '../../lib/posts.ts';
+
+export function getStaticPaths() {
+  return posts.map((post, i) => ({ params: { slug: post.slug }, props: { post, newer: posts[i - 1], older: posts[i + 1] } }));
+}
+const { post, newer, older } = Astro.props;
+const { html, sections } = outline(post);
+const toc = sections.filter((s) => s.level === 2);
+const tags = tagLabels(post.categories);
+const related = ((map.nearest as Record<string, string[]>)[post.slug] ?? []).map((s) => posts.find((p) => p.slug === s)!);
+
+const jsonLd = {
+  '@context': 'https://schema.org', '@type': 'BlogPosting',
+  headline: post.title, description: post.excerpt, datePublished: post.published, dateModified: post.updated,
+  url: `${SITE}/blog/${post.slug}/`, mainEntityOfPage: post.url, image: post.cover ?? undefined, keywords: tags.join(', '),
+  author: { '@type': 'Person', '@id': `${SITE}/#person`, name: profile.name, url: `${SITE}/` },
+};
+---
+{/* First published on Medium; canonical points there to avoid a duplicate-content split. */}
+<Base title={`${post.title} | ${profile.name}`} description={post.excerpt} canonical={post.url} ogType="article" ogImage={post.cover ?? undefined} jsonLd={[jsonLd]}>
+  <article class="wrap post">
+    <header>
+      <a class="text-link" href="/blog/">All writing</a>
+      <h1>{post.title}</h1>
+      <p><time datetime={post.published}>{fmtDay(post.published)}</time>, {post.readingMinutes} min read. {tags.join(', ')}</p>
+    </header>
+    {toc.length > 2 && (
+      <nav class="toc" aria-label="In this article">
+        <p>In this article</p>
+        <ol>{toc.map((s) => <li><a href={`#${s.id}`}>{s.title}</a></li>)}</ol>
+      </nav>
+    )}
+    <div class="post-body" set:html={html} />
+    <footer>
+      <p class="post-origin">Originally published on Medium. Claps, highlights and responses live there. <a href={post.url} target="_blank" rel="noopener">Read on Medium</a></p>
+      {related.length > 0 && (
+        <div class="related">
+          <h2>Closest in meaning</h2>
+          <ul>{related.map((p) => <li><a href={`/blog/${p.slug}/`}>{p.title}</a></li>)}</ul>
+        </div>
+      )}
+      <nav class="post-nav" aria-label="More writing">
+        {newer && <a href={`/blog/${newer.slug}/`}><span>Newer</span>{newer.title}</a>}
+        {older && <a href={`/blog/${older.slug}/`}><span>Older</span>{older.title}</a>}
+      </nav>
+    </footer>
+  </article>
+</Base>

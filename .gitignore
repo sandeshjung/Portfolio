@@ -1,0 +1,12 @@
+node_modules/
+dist/
+.astro/
+.DS_Store
+Thumbs.db
+# built by scripts/build-index.ts
+src/data/map.json
+public/model/index.json
+# full-size originals, some with GPS data; the site uses src/assets/photos
+photography/
+.wrangler/
+.env
