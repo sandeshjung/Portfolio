@@ -1,0 +1,37 @@
+{
+  "name": "portfolio",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "sync": "node scripts/sync-medium.mjs",
+    "index": "node scripts/build-index.ts",
+    "predev": "npm run index",
+    "dev": "astro dev",
+    "prebuild": "npm run index",
+    "build": "astro check && astro build",
+    "preview": "astro preview",
+    "photos": "node scripts/prepare-photos.ts",
+    "chat:deploy": "wrangler deploy --config worker/wrangler.jsonc"
+  },
+  "dependencies": {
+    "@astrojs/react": "^7.1.11",
+    "@fontsource-variable/archivo": "^5.3.1",
+    "@fontsource-variable/jetbrains-mono": "^5.3.1",
+    "astro": "^7.5.3",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.12",
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "sharp": "^0.35.6",
+    "typescript": "^5.9.3",
+    "umap-js": "^1.4.0",
+    "wrangler": "^4.177.0"
+  }
+}

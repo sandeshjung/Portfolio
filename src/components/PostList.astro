@@ -1,0 +1,19 @@
+---
+import { fmtMonth, tagLabels, type Post } from '../lib/posts.ts';
+interface Props { posts: Post[]; excerpts?: boolean; heading?: 'h2' | 'h3' }
+const { posts, excerpts = false, heading: Heading = 'h3' } = Astro.props;
+---
+<ul class="post-list">
+  {posts.map((p) => (
+    <li data-reveal>
+      <a href={`/blog/${p.slug}/`} data-cover={p.cover}>
+        <time datetime={p.published}>{fmtMonth(p.published)}</time>
+        <div>
+          <Heading>{p.title}</Heading>
+          {excerpts && <p>{p.excerpt}</p>}
+        </div>
+        <span class="post-list-meta">{tagLabels(p.categories).slice(0, 2).join(', ')}<br />{p.readingMinutes} min read</span>
+      </a>
+    </li>
+  ))}
+</ul>

@@ -1,0 +1,72 @@
+name: Sync, build and deploy
+
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: '*/30 * * * *' # Medium has no webhooks, so poll its feed
+  workflow_dispatch: # "Run workflow" button to publish a new post right away
+
+permissions:
+  contents: write # commit new posts to src/data/posts.json
+  pages: write
+  id-token: write # required by deploy-pages
+  actions: write # keep the schedule from being auto-disabled
+
+concurrency:
+  group: deploy
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      # A Medium outage should not block a deploy of the site itself.
+      - name: Sync posts from Medium
+        id: sync
+        run: |
+          node scripts/sync-medium.mjs || echo "::warning::Medium sync failed, using stored posts"
+          if git diff --quiet -- src/data/posts.json; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+          else
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git commit -m "Sync blog from Medium" -- src/data/posts.json
+            git push
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      # Scheduled runs only deploy when there is a new or edited post.
+      - name: Build
+        if: github.event_name != 'schedule' || steps.sync.outputs.changed == 'true'
+        run: npm ci && npm run build
+        env:
+          PUBLIC_CHAT_URL: ${{ vars.CHAT_URL }} # address of the chat worker; the chat quotes the site without it
+
+      - uses: actions/upload-pages-artifact@v3
+        if: github.event_name != 'schedule' || steps.sync.outputs.changed == 'true'
+        with:
+          path: dist
+
+      - id: deployment
+        uses: actions/deploy-pages@v4
+        if: github.event_name != 'schedule' || steps.sync.outputs.changed == 'true'
+
+      # GitHub disables schedules after 60 days without repo activity.
+      - name: Keep schedule alive
+        if: always()
+        run: gh workflow enable deploy.yml --repo "${{ github.repository }}" || true

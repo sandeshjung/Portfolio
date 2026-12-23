@@ -1,0 +1,16 @@
+{
+  "$schema": "../node_modules/wrangler/config-schema.json",
+  "name": "sandesh-chat",
+  "main": "chat.ts",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  "observability": { "enabled": true },
+  "ai": { "binding": "AI" },
+  // per visitor IP
+  "ratelimits": [{ "name": "LIMITER", "namespace_id": "8848", "simple": { "limit": 8, "period": 60 } }],
+  "vars": {
+    "MODEL": "@cf/meta/llama-4-scout-17b-16e-instruct",
+    "SITE": "https://sandeshjung.com.np",
+    "ORIGINS": "https://sandeshjung.com.np,https://www.sandeshjung.com.np,http://localhost:4321"
+  }
+}

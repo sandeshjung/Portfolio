@@ -1,0 +1,46 @@
+name: Refresh "working on now"
+
+on:
+  schedule:
+    - cron: '23 3 1,15 * *' # twice a month; cron has no "every two weeks"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: working-on
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Describe the most active project
+        id: describe
+        run: node scripts/update-working-on.ts
+        env:
+          ACTIVITY_TOKEN: ${{ secrets.ACTIVITY_TOKEN }}
+          CF_ACCOUNT_ID: ${{ secrets.CF_ACCOUNT_ID }}
+          CF_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
+          SKIP_REPOS: ${{ secrets.SKIP_REPOS }}
+      - name: Open a pull request
+        if: steps.describe.outputs.changed == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git switch -c update-working-on
+          git commit -m "Refresh what the chatbot says Sandesh is working on" -- public/working-on.json
+          git push --force origin update-working-on
+          if [ -z "$(gh pr list --head update-working-on --state open --json number --jq '.[].number')" ]; then
+            gh pr create --base main --head update-working-on --title "Refresh what I'm working on" \
+              --body "The chatbot's new answer to \"What is Sandesh working on now?\", written from recent GitHub activity. Edit it if needed, then merge to publish or close to keep the current one."
+          fi
