@@ -9,7 +9,7 @@
   // per visitor IP
   "ratelimits": [{ "name": "LIMITER", "namespace_id": "8848", "simple": { "limit": 8, "period": 60 } }],
   "vars": {
-    "MODEL": "@cf/meta/llama-4-scout-17b-16e-instruct",
+    "MODEL": "@cf/meta/llama-3.3-70b-instruct-fp8-fast",
     "SITE": "https://sandeshjung.com.np",
     "ORIGINS": "https://sandeshjung.com.np,https://www.sandeshjung.com.np,http://localhost:4321"
   }

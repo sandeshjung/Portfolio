@@ -18,7 +18,7 @@ const DAYS = 28;
 const MIN_COMMITS = 5;
 /** rewrite the text for the same project once it is this old */
 const REFRESH_DAYS = 56;
-const MODEL = '@cf/meta/llama-4-scout-17b-16e-instruct';
+const MODEL = '@cf/meta/llama-3.3-70b-instruct-fp8-fast';
 
 interface Repo { id: number; name: string; private: boolean; fork: boolean; archived: boolean; pushed_at: string }
 
